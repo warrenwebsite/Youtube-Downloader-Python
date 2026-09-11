@@ -1,13 +1,3 @@
-#!/usr/bin/env python3
-"""
-YouTube Downloader - Interface graphique simple
-
-Pour l'utilisateur final, une seule chose à faire : lancer ce script
-(ou double-cliquer sur Installer_et_Lancer.bat sur Windows).
-Tout le reste (yt-dlp si absent, ffmpeg) est géré automatiquement,
-en arrière-plan, la toute première fois.
-"""
-
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import threading
@@ -18,14 +8,12 @@ import zipfile
 import subprocess
 import urllib.request
 
-# --- yt-dlp : on s'assure qu'il est installé avant de l'importer ---
 try:
     import yt_dlp
 except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "yt-dlp"])
     import yt_dlp
 
-# Build ffmpeg statique officiel recommandé par ffmpeg.org pour Windows
 URL_FFMPEG_WINDOWS = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
 
 DOSSIER_SCRIPT = os.path.dirname(os.path.abspath(__file__))
@@ -88,9 +76,6 @@ class YoutubeDownloaderApp:
             self.dossier_sortie = dossier
             self.label_dossier.config(text=dossier)
 
-    # ------------------------------------------------------------------
-    # Installation automatique de ffmpeg (une seule fois, invisible ensuite)
-    # ------------------------------------------------------------------
     def demarrer_verification_ffmpeg(self):
         threading.Thread(target=self.verifier_ou_installer_ffmpeg, daemon=True).start()
 
@@ -166,9 +151,6 @@ class YoutubeDownloaderApp:
         self.bouton_telecharger.config(state="normal")
         self.label_statut.config(text="Prêt (qualité possiblement limitée).", fg="gray")
 
-    # ------------------------------------------------------------------
-    # Téléchargement
-    # ------------------------------------------------------------------
     def lancer_telechargement(self):
         url = self.entree_url.get().strip()
         if not url:
@@ -233,8 +215,6 @@ class YoutubeDownloaderApp:
                         info = ydl.extract_info(url, download=True)
                         self.resolution_obtenue = info.get("height", "?")
                 else:
-                    # Sans ffmpeg : on tente un flux déjà fusionné, sinon
-                    # on télécharge vidéo + audio séparément (2 fichiers).
                     options = {**options_communes, "format": "best[acodec!=none][vcodec!=none]/best"}
                     try:
                         with yt_dlp.YoutubeDL(options) as ydl:
